@@ -13,7 +13,8 @@ from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
 from workflows.coordinator import build_coordinator
 from workflows.sequential import build_sequential
-
+from workflows.parallel import build_parallel
+from workflows.generator_reviewer import build_generator_reviewer
 
 
 from dotenv import load_dotenv
@@ -151,6 +152,8 @@ def search_knowledge_base(query: str) -> dict:
 workflows = {
     "coordinator": build_coordinator,
     "sequential": build_sequential,
+    "parallel": build_parallel,
+    "generator_reviewer": build_generator_reviewer,
 }
 
 workflow_name = os.getenv("SUPPORT_WORKFLOW", "coordinator")

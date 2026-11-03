@@ -83,13 +83,18 @@ async def execute_chat(prompt: str, user_id: str ,session_id: str ) ->str:
         # 4. Display agent text
         if event.is_final_response():
             if event.content and event.content.parts:
-                for part in event.content.parts:
-                    if part.text:
-                        answer += part.text
+                response_text = "".join(
+                    part.text
+                    for part in event.content.parts
+                    if part.text
+                        )
+
+                if response_text:
+                    answer = response_text
 
         # 5. Detect completion
         if event.is_final_response():
-            logger.info("agent_response_completed")
+            logger.info("agent_response_completed=%s", event.author)
 
         request_duration = time.perf_counter() - request_started_at
     logger.info(
