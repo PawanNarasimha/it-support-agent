@@ -143,27 +143,42 @@ def search_knowledge_base(query: str) -> dict:
     }
 
 # 1 define the agent(model+instructions)
+
+ticket_agent = Agent(
+    name="TicketSpecialist",
+    description="Handles IT ticket status and resolution questions.",
+    model=LiteLlm(
+        model="groq/openai/gpt-oss-20b",
+        reasoning_effort="low",
+        reasoning_format="hidden",
+        max_tokens=200,
+        stream_options={"include_usage": True},
+    ),
+    instruction=(
+        "You specialize in IT ticket status requests. "
+        "Always use get_ticket_status for ticket lookups. "
+        "Do not invent ticket information. "
+        "Respond concisely."
+    ),
+    tools=[get_ticket_status],
+)
+
 it_agent = Agent(
     name="IT_support",
     model=LiteLlm(
         model="groq/openai/gpt-oss-20b",
         reasoning_effort="low",
         reasoning_format="hidden",
-        max_tokens=400,
+        max_tokens=200,
         stream_options={"include_usage": True},
     ),
     instruction=(
-        "You are a helpful IT support assistant. "
-        "Use get_ticket_status for questions about specific ticket IDs. "
-        "Use search_knowledge_base for IT how-to and troubleshooting questions. "
-        "Base factual answers on the information returned by your tools. "
-        "If no relevant information is found, say so. "
-        "Answer concisely."
-        "The last ticket ID looked up in this conversation is "
-        "{last_ticket_id?}. "
-        "If the user refers to that ticket or the previous ticket, "
-        "use the stored ID to look up its current status."),
-    tools= [get_ticket_status, search_knowledge_base]
+        "You are the IT Support Coordinator. "
+        "Delegate ticket status and resolution requests to TicketSpecialist. "
+        "Use search_knowledge_base for how-to and troubleshooting questions. "
+        "Do not invent information. Be concise."),
+        sub_agents=[ticket_agent],
+    tools= [search_knowledge_base]
 )
 
 # 2 define the memory (state management)
