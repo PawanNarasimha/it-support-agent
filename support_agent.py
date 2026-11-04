@@ -15,6 +15,7 @@ from workflows.coordinator import build_coordinator
 from workflows.sequential import build_sequential
 from workflows.parallel import build_parallel
 from workflows.generator_reviewer import build_generator_reviewer
+from workflows.mcp_knowledge import build_mcp_knowledge
 
 
 from dotenv import load_dotenv
@@ -154,6 +155,7 @@ workflows = {
     "sequential": build_sequential,
     "parallel": build_parallel,
     "generator_reviewer": build_generator_reviewer,
+    "mcp": build_mcp_knowledge,
 }
 
 workflow_name = os.getenv("SUPPORT_WORKFLOW", "coordinator")
