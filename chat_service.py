@@ -2,13 +2,16 @@ import time
 
 from google.genai import types
 from support_agent import runner, setup_session, logger
+from schemas import TicketResult, ChatResponse
 
-async def execute_chat(prompt: str, user_id: str ,session_id: str ) ->str:
+async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->str:
     formatted_message = types.Content(
                 role="user",
                 parts=[types.Part.from_text(text=prompt)]
             )
     answer = ""
+    ticket = None
+    tool_error = None
     request_started_at = time.perf_counter()
     tool_call_count = 0
     tool_result_count = 0
@@ -68,6 +71,13 @@ async def execute_chat(prompt: str, user_id: str ,session_id: str ) ->str:
                 "tool_result_received tool=%s",
                 response.name
             )
+            if response.name == "get_ticket_status":
+                data = response.response
+                if data.get("error"):            
+                    tool_error = data["error"]
+                    logger.error("ticket_tool_error=%s", tool_error)
+                else:
+                    ticket = TicketResult.model_validate(data)
 
         # 3. Detect errors
         error_code = getattr(event, "error_code", None)
@@ -114,6 +124,25 @@ async def execute_chat(prompt: str, user_id: str ,session_id: str ) ->str:
         output_token_count,
         total_tokens 
         )
+    if tool_error:
+        return ChatResponse(
+            answer="Ticket details are unavailable due to an internal data error.",
+            ticket=None,
+            error=tool_error
+        )
 
-    return answer
+    return ChatResponse(answer=answer, ticket= ticket)
+
+
+async def execute_chat(
+    prompt: str,
+    user_id: str,
+    session_id: str
+) -> str:
+
+    result = await execute_chat_with_data(
+        prompt, user_id, session_id
+    )
+
+    return result.answer
 

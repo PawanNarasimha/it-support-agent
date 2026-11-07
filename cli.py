@@ -1,6 +1,10 @@
 import asyncio
+import os
 from chat_service import execute_chat
 from support_agent import setup_session
+
+from pydantic import ValidationError
+from schemas import TicketResult
 
 
 
@@ -21,7 +25,20 @@ async def main():
             break
         
         answer = await execute_chat(prompt, current_user, current_session)
-        print(f"Agent: {answer}")
+
+        if os.getenv("SUPPORT_WORKFLOW") == "structured":
+            try:
+                ticket = TicketResult.model_validate_json(answer)
+
+                print("Ticket:", ticket.ticket_id)
+                print("Status:", ticket.status)
+                print("Resolution:", ticket.resolution)
+
+            except ValidationError as error:
+                print("Invalid structured response:", error)
+
+        else:
+            print(f"Agent: {answer}")
 
 
 

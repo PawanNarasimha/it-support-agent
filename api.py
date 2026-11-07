@@ -2,8 +2,10 @@ import asyncio
 from fastapi import FastAPI
 from pydantic import BaseModel
 from google.genai import types
-from chat_service import execute_chat
+from chat_service import execute_chat_with_data
 from support_agent import runner, session_service
+from schemas import TicketResult
+from fastapi import HTTPException
 
 app = FastAPI(title="IT Support Agent API")
 
@@ -31,30 +33,18 @@ async def chat(request: ChatRequest):
             session_id=request.session_id
         )
 
-    # # Convert HTTP input into an ADK message
-    # message = types.Content(
-    #     role="user",
-    #     parts=[types.Part.from_text(text=request.message)]
-    # )
-
-    # answer = ""
-
-    # # Run our existing agent asynchronously
-    # async for event in runner.run_async(
-    #     user_id=request.user_id,
-    #     session_id=request.session_id,
-    #     new_message=message
-    # ):
-    #     if event.is_final_response():
-    #         if event.content and event.content.parts:
-    #             answer = "".join(
-    #                 part.text or ""
-    #                 for part in event.content.parts
-    #             )
-    answer = await execute_chat(
+    result = await execute_chat_with_data(
         request.message,
         request.user_id,
         request.session_id
     )
+    if result.error:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": result.error,
+                "message": result.answer
+            }
+        )
 
-    return {"answer": answer}
+    return result

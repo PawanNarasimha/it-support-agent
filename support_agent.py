@@ -16,6 +16,9 @@ from workflows.sequential import build_sequential
 from workflows.parallel import build_parallel
 from workflows.generator_reviewer import build_generator_reviewer
 from workflows.mcp_knowledge import build_mcp_knowledge
+from workflows.structured_output import build_structured_output
+from schemas import TicketResult
+from pydantic import ValidationError
 
 
 from dotenv import load_dotenv
@@ -43,7 +46,7 @@ def get_ticket_status(ticket_id: str, tool_context: ToolContext) -> dict[str, st
     # Mocking a database or external API call
     mock_db = {
         "INC-1001": {
-            "status": "Resolved",
+            "status": "bad",
             "resolution": "Reset user password via Active Directory."
         },
         "INC-1002": {
@@ -53,20 +56,45 @@ def get_ticket_status(ticket_id: str, tool_context: ToolContext) -> dict[str, st
     }
 
     ticket = mock_db.get(ticket_id)
-
     if ticket is None:
-        return {
-            "status": "not_found",
-            "ticket_id": ticket_id,
-            "error_message": "Ticket ID was not found."
-        }
+        logger.info(
+            "ticket_not_found ticket_id=%s",
+            ticket_id
+        )
 
-    return {
-        "status": "success",
-        "ticket_id": ticket_id,
-        "ticket_status": ticket["status"],
-        "resolution": ticket["resolution"]
-    }
+        return TicketResult(
+            ticket_id=ticket_id,
+            status="Not Found",
+            resolution=""
+        ).model_dump()
+    try:
+
+        ticket_result = TicketResult(
+        ticket_id=ticket_id,
+        status=ticket["status"],
+        resolution=ticket.get("resolution", "")
+        )
+
+
+    except ValidationError as exc:
+        logger.error(
+        "ticket_validation_failed ticket_id=%s errors=%s",
+        ticket_id,
+        exc.errors(include_input=False)
+        )
+        return {
+        "error": "INVALID_TICKET_DATA",
+        "ticket_id": ticket_id
+        }
+    
+    logger.info(
+    "ticket_schema_validated ticket_id=%s status=%s",
+    ticket_result.ticket_id,
+    ticket_result.status
+    )
+    return ticket_result.model_dump()
+
+
 
 
 def load_knowledge_base() -> list[dict]:
@@ -156,6 +184,7 @@ workflows = {
     "parallel": build_parallel,
     "generator_reviewer": build_generator_reviewer,
     "mcp": build_mcp_knowledge,
+    "structured": build_structured_output,
 }
 
 workflow_name = os.getenv("SUPPORT_WORKFLOW", "coordinator")
