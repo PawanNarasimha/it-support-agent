@@ -1,5 +1,6 @@
 from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
+from guardrails import validate_ticket_tool_call
 
 
 def build_coordinator(get_ticket_status, search_knowledge_base):
@@ -20,7 +21,8 @@ def build_coordinator(get_ticket_status, search_knowledge_base):
         "Do not invent ticket information. "
         "Respond concisely."
     ),
-    tools=[get_ticket_status] )
+    tools=[get_ticket_status],     
+    before_tool_callback=validate_ticket_tool_call, )
 
     it_agent = Agent(
     name="IT_support",
@@ -37,6 +39,7 @@ def build_coordinator(get_ticket_status, search_knowledge_base):
         "Use search_knowledge_base for how-to and troubleshooting questions. "
         "Do not invent information. Be concise."),
         sub_agents=[ticket_agent],
-    tools= [search_knowledge_base] )
+    tools= [search_knowledge_base],
+    )
 
     return it_agent

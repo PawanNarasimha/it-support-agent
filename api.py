@@ -40,7 +40,7 @@ async def chat(request: ChatRequest):
     )
     if result.error:
         raise HTTPException(
-            status_code=500,
+            status_code=( 400 if result.error == "INVALID_TICKET_ID" else 500),
             detail={
                 "code": result.error,
                 "message": result.answer
