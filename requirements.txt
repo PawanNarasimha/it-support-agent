@@ -1,0 +1,7 @@
+google-adk[db,mcp]==2.11.0
+litellm==1.106.4
+fastapi
+uvicorn[standard]
+asyncpg
+python-dotenv
+mcp>=2,<3
