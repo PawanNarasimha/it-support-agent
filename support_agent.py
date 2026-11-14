@@ -7,7 +7,7 @@ from pathlib import Path
 from google.adk.agents import Agent
 from google.adk.models import Gemini
 from google.adk.runners import Runner, InMemoryRunner
-from google.adk.sessions import InMemorySessionService
+from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import ToolContext
 from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
@@ -195,15 +195,25 @@ it_agent = workflows[workflow_name](
 )
 
 # 2 define the memory (state management)
-session_service = InMemorySessionService()
+session_service = DatabaseSessionService(
+    db_url=os.environ["DATABASE_URL"]
+)
 
 # 3 Define the orchestrator
 runner = Runner(app_name="support_app", agent=it_agent, session_service=session_service)
 
 # 4. Helper function to safely register the session configuration into memory asynchronously
 async def setup_session(app_name, user_id, session_id):
-    await session_service.create_session(
-        app_name=app_name,
-        user_id=user_id,
-        session_id=session_id
-    )
+    session = await session_service.get_session(
+            app_name=app_name,
+            user_id=user_id,
+            session_id=session_id
+        )
+    
+    if session is None:
+        session = await session_service.create_session(
+            app_name=app_name,
+            user_id=user_id,
+            session_id=session_id
+        )
+    return session

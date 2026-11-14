@@ -19,7 +19,10 @@ def build_coordinator(get_ticket_status, search_knowledge_base):
         "You specialize in IT ticket status requests. "
         "Always use get_ticket_status for ticket lookups. "
         "Do not invent ticket information. "
-        "Respond concisely."
+        "Respond concisely. "
+        "Previously checked ticket: {last_ticket_id?}. "
+        "When the user says 'that ticket', use this ID if available. "
+        "Call get_ticket_status to retrieve its current status."
     ),
     tools=[get_ticket_status],     
     before_tool_callback=validate_ticket_tool_call, )

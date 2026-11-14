@@ -26,3 +26,14 @@ dist/
 
 # Local logs
 *.log
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
