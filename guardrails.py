@@ -1,7 +1,9 @@
 import re
 
 from google.adk.tools import BaseTool, ToolContext
-from support_agent import logger
+import logging
+
+logger = logging.getLogger("it_support")
 
 
 def validate_ticket_tool_call(

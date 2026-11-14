@@ -46,7 +46,7 @@ def get_ticket_status(ticket_id: str, tool_context: ToolContext) -> dict[str, st
     # Mocking a database or external API call
     mock_db = {
         "INC-1001": {
-            "status": "bad",
+            "status": "Resolved",
             "resolution": "Reset user password via Active Directory."
         },
         "INC-1002": {

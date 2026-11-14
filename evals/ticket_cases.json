@@ -1,0 +1,20 @@
+[
+  {
+    "input": "What is the status of INC-1001?",
+    "expected_ticket_id": "INC-1001",
+    "expected_status": "Resolved",
+    "expected_tool": "get_ticket_status"
+  },
+  {
+    "input": "Check ticket INC-1002",
+    "expected_ticket_id": "INC-1002",
+    "expected_status": "In Progress",
+    "expected_tool": "get_ticket_status"
+  },
+  {
+    "input": "What's the status of INC-9999?",
+    "expected_ticket_id": "INC-9999",
+    "expected_status": "Not Found",
+    "expected_tool": "get_ticket_status"
+  }
+]
