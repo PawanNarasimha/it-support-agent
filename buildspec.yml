@@ -1,0 +1,21 @@
+
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR"
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+      - IMAGE_URI="$REGISTRY/it-support-agent-api"
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+
+  build:
+    commands:
+      - echo "Building Docker image"
+      - docker build -t "$IMAGE_URI:v1" .
+
+  post_build:
+    commands:
+      - echo "Pushing Docker image to ECR"
+      - docker push "$IMAGE_URI:v1"
