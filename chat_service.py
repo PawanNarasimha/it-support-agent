@@ -1,8 +1,8 @@
 import time
-
+import json
 from google.genai import types
 from support_agent import runner, setup_session, logger
-from schemas import TicketResult, ChatResponse
+from schemas import TicketResult, ChatResponse, CalendarResult
 
 async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->str:
     formatted_message = types.Content(
@@ -12,6 +12,8 @@ async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->
     answer = ""
     ticket = None
     tool_error = None
+    calendar = None
+
     request_started_at = time.perf_counter()
     tool_call_count = 0
     tool_result_count = 0
@@ -32,9 +34,7 @@ async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->
         usage = getattr(event, "usage_metadata", None)
 
         if usage is not None:
-
             model_call_count += 1
-
             input_tokens = usage.prompt_token_count or 0
             output_tokens = usage.candidates_token_count or 0
             model_total_tokens = usage.total_token_count or (
@@ -79,6 +79,24 @@ async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->
                 else:
                     ticket = TicketResult.model_validate(data)
 
+          # --- NEW: Handle Calendar MCP Tools ---
+            elif response.name in ["check_calendar_availability", "block_calendar_timeslot", "cancel_calendar_meeting"]:
+                try:
+                    # MCP tools often return a string or a dict. Normalize to string for details.
+                    raw_output = response.response
+                    if isinstance(raw_output, dict):
+                        raw_output = json.dumps(raw_output)
+                    elif not isinstance(raw_output, str):
+                        raw_output = str(raw_output)
+                        
+                    calendar = CalendarResult(
+                        action=response.name,
+                        details={"raw_output": raw_output}
+                    )
+                    logger.info("calendar_tool_success action=%s", response.name)
+                except Exception as e:
+                    logger.error("Failed to parse calendar tool result: %s", e)
+            # --------------------------------------
         # 3. Detect errors
         error_code = getattr(event, "error_code", None)
         error_message = getattr(event, "error_message", None)
@@ -128,10 +146,11 @@ async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->
         return ChatResponse(
             answer="Ticket details are unavailable due to an internal data error.",
             ticket=None,
+            calendar=None,
             error=tool_error
         )
 
-    return ChatResponse(answer=answer, ticket= ticket)
+    return ChatResponse(answer=answer, ticket= ticket, calendar=calendar, error=None)
 
 
 async def execute_chat(

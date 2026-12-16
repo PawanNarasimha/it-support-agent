@@ -1,6 +1,7 @@
 import asyncio
 import re
 import os
+import sys
 import time
 import logging
 from pathlib import Path
@@ -19,7 +20,10 @@ from workflows.mcp_knowledge import build_mcp_knowledge
 from workflows.structured_output import build_structured_output
 from schemas import TicketResult
 from pydantic import ValidationError
-
+from google.adk.tools import McpToolset
+from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
+from mcp import StdioServerParameters
+from pathlib import Path
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -177,6 +181,19 @@ def search_knowledge_base(query: str) -> dict:
         "results": results[:3],
     }
 
+# Define the MCP Toolset for Calendar
+calendar_server_path = Path(__file__).resolve().parent / "mcp_servers" / "calendar_server.py"
+
+calendar_mcp_toolset = McpToolset(
+    connection_params=StdioConnectionParams(
+        server_params=StdioServerParameters(
+            command=sys.executable,
+            args=[str(calendar_server_path)]
+        )
+    )
+)
+
+
 # 1 define the agent(model+instructions)
 workflows = {
     "coordinator": build_coordinator,
@@ -191,7 +208,8 @@ workflow_name = os.getenv("SUPPORT_WORKFLOW", "coordinator")
 
 it_agent = workflows[workflow_name](
     get_ticket_status,
-    search_knowledge_base
+    search_knowledge_base,
+    mcp_tools=[calendar_mcp_toolset]
 )
 
 # 2 define the memory (state management)
