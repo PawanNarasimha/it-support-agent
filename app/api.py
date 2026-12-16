@@ -2,9 +2,9 @@ import asyncio
 from fastapi import FastAPI
 from pydantic import BaseModel
 from google.genai import types
-from chat_service import execute_chat_with_data
-from support_agent import runner, session_service
-from schemas import TicketResult
+from .chat_service import execute_chat_with_data
+from .support_agent import runner, session_service
+from .schemas import TicketResult
 from fastapi import HTTPException
 
 app = FastAPI(title="IT Support Agent API")

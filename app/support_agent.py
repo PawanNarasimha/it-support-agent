@@ -12,13 +12,13 @@ from google.adk.sessions import DatabaseSessionService
 from google.adk.tools import ToolContext
 from google.genai import types
 from google.adk.models.lite_llm import LiteLlm
-from workflows.coordinator import build_coordinator
-from workflows.sequential import build_sequential
-from workflows.parallel import build_parallel
-from workflows.generator_reviewer import build_generator_reviewer
-from workflows.mcp_knowledge import build_mcp_knowledge
-from workflows.structured_output import build_structured_output
-from schemas import TicketResult
+from .workflows.coordinator import build_coordinator
+from .workflows.sequential import build_sequential
+from .workflows.parallel import build_parallel
+from .workflows.generator_reviewer import build_generator_reviewer
+from .workflows.mcp_knowledge import build_mcp_knowledge
+from .workflows.structured_output import build_structured_output
+from .schemas import TicketResult
 from pydantic import ValidationError
 from google.adk.tools import McpToolset
 from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams

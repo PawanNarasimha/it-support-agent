@@ -1,8 +1,8 @@
 import time
 import json
 from google.genai import types
-from support_agent import runner, setup_session, logger
-from schemas import TicketResult, ChatResponse, CalendarResult
+from .support_agent import runner, setup_session, logger
+from .schemas import TicketResult, ChatResponse, CalendarResult
 
 async def execute_chat_with_data(prompt: str, user_id: str ,session_id: str ) ->str:
     formatted_message = types.Content(

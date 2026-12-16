@@ -1,6 +1,6 @@
 from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
-from schemas import TicketResult
+from app.schemas import TicketResult
 
 
 def build_structured_output(_ticket_tool, _knowledge_tool):

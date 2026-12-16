@@ -1,16 +1,16 @@
 import asyncio
 import os
-from chat_service import execute_chat
-from support_agent import setup_session
+from .chat_service import execute_chat
+from .support_agent import setup_session
 
 from pydantic import ValidationError
-from schemas import TicketResult
+from .schemas import TicketResult
 
 
 
 async def main():
     print("IT Support Agent initialized. Type 'exit' to quit.")
-    current_session = "terminal_01"
+    current_session = "terminal_03"
     current_user = "pawan"
     app_id = "support_app"
 

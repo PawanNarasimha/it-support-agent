@@ -3,8 +3,8 @@ import asyncio
 import json
 from pathlib import Path
 
-from support_agent import session_service
-from chat_service import execute_chat_with_data
+from app.support_agent import session_service
+from app.chat_service import execute_chat_with_data
 
 
 async def main():
